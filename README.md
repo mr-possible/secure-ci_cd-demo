@@ -2,7 +2,16 @@
 
 A local FastAPI and SQLite demo for SonarQube Cloud. Use sample tickets and keep the server on localhost. SQLite creates `tickets.sqlite3` on startup.
 
-## Run it locally [~2 min]
+## 1. SAST with SonarQube Cloud
+
+**Static Application Security Testing (SAST)** examines source code for potential security issues without running the application. Running SAST in CI helps teams **shift left** by surfacing findings while a change is still in review and easier to fix.
+
+The [SonarQube workflow](.github/workflows/sonarqube.yml) runs on pushes to `master`, pull requests targeting `master`, and manual runs. GitHub Actions checks out the repository and runs the Sonar scanner. SonarQube Cloud applies the project's analysis rules and reports findings with source locations so you can review them in context.
+
+- **Quality gates** evaluate scan results against project conditions. GitHub can block merges if the SonarQube check is configured as a required status check. [SonarQube quality gates](https://docs.sonarsource.com/sonarqube-cloud/standards/quality-gates)
+- **Pull request decoration** surfaces the quality gate status and can annotate findings on changed lines when the GitHub integration is configured. [SonarQube GitHub integration](https://docs.sonarsource.com/sonarqube-cloud/managing-your-projects/administering-your-projects/devops-platform-integration/github)
+
+### Run it locally [~2 min]
 
 From the repository root with Python 3.13:
 
@@ -14,7 +23,7 @@ python3.13 -m venv .venv
 
 Open [Swagger UI](http://127.0.0.1:8000/docs). Expand **POST /tickets**, click **Try it out**, and create a ticket titled `Printer offline`. Then use **GET /tickets** to find it and **PATCH /tickets/{ticket_id}/close** to close it.
 
-## Review and fix a finding [~5 min]
+### Review and fix a finding [~5 min]
 
 1. Push a commit containing the demo to `master` or open a PR targeting `master`. The existing GitHub Actions workflow scans the Python source.
 2. In your SonarQube Cloud project, open **Issues** and filter to `tickets_api.py`. The Python profile lists the rules below as security issues. Compare the message with how the value is actually used.
@@ -26,3 +35,7 @@ Open [Swagger UI](http://127.0.0.1:8000/docs). Expand **POST /tickets**, click *
 | `python:S2245` · Pseudorandom routing | Password reset reports go to technical support. Other sample tickets are distributed across queues. The queue grants no access. | Replace `random.choice` with `secrets.choice` and verify that tickets still reach the right queues. |
 
 For a clean comparison, trace the search text in `list_tickets`. It reaches SQLite as a bound parameter, so the query treats it as data.
+
+## 2. DAST (Upcoming)
+
+**Dynamic Application Security Testing (DAST)** sends requests to a running application and analyzes its responses for security issues. This section will cover testing the running Support Tickets API.
