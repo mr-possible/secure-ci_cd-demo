@@ -36,6 +36,10 @@ Open [Swagger UI](http://127.0.0.1:8000/docs). Expand **POST /tickets**, click *
 
 For a clean comparison, trace the search text in `list_tickets`. It reaches SQLite as a bound parameter, so the query treats it as data.
 
-## 2. DAST (Upcoming)
+## 2. Passive DAST with Nuclei
 
-**Dynamic Application Security Testing (DAST)** sends requests to a running application and analyzes its responses for security issues. This section will cover testing the running Support Tickets API.
+The [Nuclei workflow](.github/workflows/nuclei.yml) starts FastAPI with a temporary SQLite database, saves normal responses from `/docs` and `/tickets`, and checks the saved responses for a missing `X-Content-Type-Options` header.
+
+1. Open **Actions → Nuclei passive DAST → Run workflow**. The workflow also runs on pushes and pull requests targeting `master`.
+2. Open the run's **Summary** to see any findings. Download **nuclei-findings** from **Artifacts** for the JSONL report. Findings are reported without failing the job.
+3. Add `X-Content-Type-Options: nosniff` to the app's responses and run the workflow again. The report should contain no findings for either route.

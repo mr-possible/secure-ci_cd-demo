@@ -1,0 +1,19 @@
+id: missing-nosniff-header
+
+info:
+  name: X-Content-Type-Options header missing
+  author: secure-ci-cd-demo
+  severity: low
+  description: The response does not include the X-Content-Type-Options header.
+  remediation: Set X-Content-Type-Options to nosniff.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: regex
+        part: header
+        regex:
+          - '(?mi)^x-content-type-options[ \t]*:'
+        negative: true
