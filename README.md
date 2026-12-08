@@ -42,4 +42,4 @@ The [Nuclei workflow](.github/workflows/nuclei.yml) starts FastAPI with a tempor
 
 1. Open **Actions → Nuclei passive DAST → Run workflow**. The workflow also runs on pushes and pull requests targeting `master`.
 2. Open the run's **Summary** to see any findings. Download **nuclei-findings** from **Artifacts** for the JSONL report. Findings are reported without failing the job.
-3. Add `X-Content-Type-Options: nosniff` to the app's responses and run the workflow again. The report should contain no findings for either route.
+3. Open **Security and quality → Code scanning** and filter by **Nuclei**. The missing-header alert lists the affected routes together and links to the FastAPI app in `tickets_api.py`.

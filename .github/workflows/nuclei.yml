@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
 
 jobs:
   scan:
@@ -81,3 +82,17 @@ jobs:
           name: nuclei-findings
           path: ${{ runner.temp }}/nuclei-findings.jsonl
           if-no-files-found: error
+
+      - name: Convert Nuclei findings to SARIF
+        run: |
+          app_line=$(grep -n '^app = FastAPI(' tickets_api.py | cut -d: -f1)
+          source_root=$(python -c 'from pathlib import Path; print(Path.cwd().as_uri() + "/")')
+          jq --slurp --argjson app_line "$app_line" --arg source_root "$source_root" \
+            --from-file .github/scripts/nuclei-sarif.jq "$RUNNER_TEMP/nuclei-findings.jsonl" \
+            > "$RUNNER_TEMP/nuclei-findings.sarif"
+
+      - name: Upload findings to GitHub Code scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: ${{ runner.temp }}/nuclei-findings.sarif
+          category: nuclei-passive-dast
